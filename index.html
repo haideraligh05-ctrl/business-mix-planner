@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Business Mix Planner</title>
+<style>
+body{font:16px system-ui;background:#eef3f6;color:#172e40;margin:0}
+main{max-width:760px;margin:7vh auto;padding:24px}
+form,section{background:white;padding:24px;border-radius:14px;margin-top:20px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+label{display:grid;gap:7px}input{font:inherit;padding:9px;border:1px solid #758896;border-radius:6px;width:100%;box-sizing:border-box}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 4px;border-bottom:1px solid #d8e0e5}
+</style>
+<main>
+<h1>Business Mix Planner</h1>
+<p>Compare how available pipeline could close a performance gap. All inputs use the same synthetic performance units.</p>
+<form id="inputs">
+<label>Target<input name="target" type="number" min="0" max="1000000000" value="100" required></label>
+<label>Recorded<input name="recorded" type="number" min="0" max="1000000000" value="65" required></label>
+<label>Pipeline A<input name="first" type="number" min="0" max="1000000000" value="20" required></label>
+<label>Pipeline B<input name="second" type="number" min="0" max="1000000000" value="10" required></label>
+</form>
+<section aria-live="polite">
+<h2>Scenario comparison</h2>
+<p id="summary"></p>
+<table><thead><tr><th scope="col">Scenario</th><th scope="col">Projected</th><th scope="col">Remaining gap</th></tr></thead><tbody id="results"></tbody></table>
+</section>
+</main>
+<script>
+const form = document.querySelector('form');
+const results = document.querySelector('#results');
+const summary = document.querySelector('#summary');
+function render() {
+  results.replaceChildren();
+  if (!form.checkValidity()) {
+    summary.textContent = 'Enter a valid non-negative whole number in each field.';
+    return;
+  }
+  const [target, recorded, first, second] = Array.from(form.elements, field => field.valueAsNumber);
+  const scenarios = [
+    ['Recorded only', recorded],
+    ['Pipeline A', recorded + first],
+    ['Pipeline B', recorded + second],
+    ['All available pipeline', recorded + first + second]
+  ];
+  for (const [label, projected] of scenarios) {
+    const row = results.insertRow();
+    for (const value of [label, projected, Math.max(0, target - projected)]) {
+      row.insertCell().textContent = typeof value === 'number' ? value.toLocaleString() : value;
+    }
+  }
+  const gap = Math.max(0, target - recorded - first - second);
+  summary.textContent = gap ? `Full pipeline leaves a gap of ${gap.toLocaleString()} units.` : 'Full pipeline meets or exceeds the target.';
+}
+form.addEventListener('input', render);
+form.addEventListener('submit', event => event.preventDefault());
+render();
+</script>
